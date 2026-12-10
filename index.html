@@ -35,6 +35,18 @@ h1{font:500 22px/1.05 "Bodoni Moda",Georgia,serif;margin:0;letter-spacing:-.01em
 .tools{display:flex;gap:6px}
 .chip{font:500 14px Inter,sans-serif;color:var(--on);background:transparent;border:1px solid var(--line);border-radius:999px;height:36px;padding:0 12px;cursor:pointer;white-space:nowrap}
 .chip:focus-visible,.btn:focus-visible,.speak:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:rgba(0,0,0,.18);border-radius:14px;padding:4px;gap:4px}
+.tab{height:40px;border:0;border-radius:10px;background:transparent;color:var(--on);font:500 15px Inter,sans-serif;cursor:pointer;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
+.tab.on{background:#fff;color:#0d4f33;font-weight:600}
+.tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cnt{min-width:24px;height:22px;padding:0 7px;border-radius:11px;background:var(--red);color:#fff;font:600 13px/22px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cnt.zero{background:rgba(255,255,255,.25)}
+.tab.on .cnt.zero{background:#d5dbd7;color:#3c4a42}
+.top5{list-style:none;margin:0 auto;padding:0;display:grid;gap:6px;width:min(100%,280px);text-align:left}
+.top5 li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e3e7e4;padding:4px 0;font-size:16px}
+.top5 em{font:italic 500 19px "Bodoni Moda",Georgia,serif}
+.top5 span{color:var(--red);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.top5:empty{display:none}
 .prog{display:grid;gap:6px}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px;transition:width .4s}
@@ -95,9 +107,13 @@ h1{font:500 22px/1.05 "Bodoni Moda",Georgia,serif;margin:0;letter-spacing:-.01em
     <h1>Italiano en 100 tarjetas</h1>
     <div class="tools"><button class="chip" id="menu" type="button">Ajustes</button></div>
   </header>
+  <nav class="tabs" aria-label="Modo">
+    <button class="tab" data-mode="all" type="button">Todas</button>
+    <button class="tab" data-mode="hard" type="button">Más falladas <span class="cnt" id="hardN">0</span></button>
+  </nav>
   <div class="prog">
     <div class="bar"><i id="bar"></i></div>
-    <div class="stats"><span>Sabidas <b id="sKnown">0</b> de 100</span><span>Quedan <b id="sLeft">100</b></span><span>Fallos <b id="sMiss">0</b></span></div>
+    <div class="stats"><span id="st1"></span><span id="st2"></span><span id="st3"></span></div>
   </div>
   <div class="stage">
     <div class="slot" id="slot">
@@ -107,7 +123,7 @@ h1{font:500 22px/1.05 "Bodoni Moda",Georgia,serif;margin:0;letter-spacing:-.01em
         <div class="face front">
           <div class="top"><span class="lang" id="fLang">italiano</span><span class="num" id="fNum">1</span></div>
           <div class="word" id="fWord"></div>
-          <div class="bot"><span class="hint">Toca para girar</span><button class="speak" id="fSpeak" type="button" aria-label="Escuchar en italiano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+          <div class="bot"><span class="hint" id="fHint">Toca para girar</span><button class="speak" id="fSpeak" type="button" aria-label="Escuchar en italiano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
         </div>
         <div class="face back">
           <div class="top"><span class="lang" id="bLang">español</span><span class="num" id="bNum">1</span></div>
@@ -116,10 +132,11 @@ h1{font:500 22px/1.05 "Bodoni Moda",Georgia,serif;margin:0;letter-spacing:-.01em
         </div>
       </div>
       <div class="done" id="done" hidden>
-        <h2>Las 100, hechas</h2>
+        <h2 id="doneH">Las 100, hechas</h2>
         <p id="doneTxt"></p>
+        <ol class="top5" id="top5"></ol>
         <button class="btn yes" id="again" type="button">Empezar otra vez</button>
-        <button class="btn no" id="redoMiss" type="button">Repasar las que fallé</button>
+        <button class="btn no" id="redoMiss" type="button">Repasar las más falladas</button>
       </div>
     </div>
   </div>
@@ -128,7 +145,7 @@ h1{font:500 22px/1.05 "Bodoni Moda",Georgia,serif;margin:0;letter-spacing:-.01em
     <button class="btn no" id="no" type="button" hidden>No la sabía</button>
     <button class="btn yes" id="yes" type="button" hidden>La sabía</button>
   </div>
-  <p class="help" id="help">Piensa la traducción y gira la tarjeta. Las que falles volverán a salir.</p>
+  <p class="help" id="help"></p>
 </div>
 
 <div class="sheet" id="sheet" hidden>
@@ -161,7 +178,7 @@ const N = W.length, KEY = "italiano100-v1";
 const $ = id => document.getElementById(id);
 const card = $("card"), slot = $("slot");
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const fresh = () => ({ deck: shuffle([...Array(N).keys()]), known: [], miss: {}, misses: 0, dir: "it", side: "it" });
+const fresh = () => ({ deck: shuffle([...Array(N).keys()]), known: [], miss: {}, misses: 0, dir: "it", side: "it", mode: "all", hard: [] });
 let S, flipped = false;
 
 function load(hot) {
@@ -169,10 +186,15 @@ function load(hot) {
   if (!s) { try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; } }
   if (!s || !Array.isArray(s.deck) || !Array.isArray(s.known)) s = fresh();
   s.miss = s.miss || {}; s.misses = s.misses || 0; s.dir = s.dir || "it"; s.side = s.side || "it";
+  s.mode = s.mode === "hard" ? "hard" : "all"; s.hard = Array.isArray(s.hard) ? s.hard : [];
   return s;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function pickSide() { S.side = S.dir === "mix" ? (Math.random() < .5 ? "it" : "es") : S.dir; }
+/* lista de falladas: las que tienen fallos pendientes, de más a menos (empates al azar) */
+function hardList() { return shuffle(Object.keys(S.miss).map(Number).filter(i => S.miss[i] > 0)).sort((a, b) => S.miss[b] - S.miss[a]); }
+const deck = () => S.mode === "hard" ? S.hard : S.deck;
+const veces = n => n === 1 ? "1 vez" : n + " veces";
 
 function setFace(prefix, lang, i) {
   const w = W[i], it = lang === "it";
@@ -183,19 +205,29 @@ function setFace(prefix, lang, i) {
   if (w[2] && prefix === "b") { const n = document.createElement("span"); n.className = "note"; n.textContent = w[2]; el.appendChild(n); }
   $(prefix + "Speak").hidden = !it || !("speechSynthesis" in window);
 }
+function stat(id, label, val) { const el = $(id); el.textContent = label + " "; const b = document.createElement("b"); b.textContent = val; el.appendChild(b); }
 
 function render(animate) {
-  const left = S.deck.length;
-  $("bar").style.width = (S.known.length / N * 100) + "%";
-  $("sKnown").textContent = S.known.length;
-  $("sLeft").textContent = left;
-  $("sMiss").textContent = S.misses;
+  const hard = S.mode === "hard", d = deck(), total = hardList().length;
+  const hn = $("hardN"); hn.textContent = total; hn.classList.toggle("zero", !total);
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
   document.querySelectorAll(".opt[data-dir]").forEach(b => b.classList.toggle("on", b.dataset.dir === S.dir));
-  if (!left) { showDone(); return; }
+  if (hard) {
+    const inRound = new Set(d).size;
+    $("bar").style.width = (S.roundSize ? (1 - inRound / S.roundSize) * 100 : 0) + "%";
+    stat("st1", "En la lista", total); stat("st2", "Quedan en esta ronda", inRound); $("st3").textContent = "";
+    $("help").textContent = "Si la aciertas, le quitas un fallo. Sale de la lista al llegar a cero.";
+  } else {
+    $("bar").style.width = (S.known.length / N * 100) + "%";
+    stat("st1", "Sabidas", S.known.length + " de " + N); stat("st2", "Quedan", d.length); stat("st3", "Fallos", S.misses);
+    $("help").textContent = "Piensa la traducción y gira la tarjeta. Las que falles volverán a salir.";
+  }
+  if (!d.length) { showDone(); return; }
   $("done").hidden = true; card.hidden = false;
-  const i = S.deck[0];
+  const i = d[0];
   card.style.transition = "none"; card.classList.remove("flip", "in"); flipped = false;
   setFace("f", S.side, i); setFace("b", S.side === "it" ? "es" : "it", i);
+  $("fHint").textContent = hard ? "Fallada " + veces(S.miss[i] || 0) : "Toca para girar";
   void card.offsetWidth; card.style.transition = "";
   if (animate) card.classList.add("in");
   buttons();
@@ -203,25 +235,52 @@ function render(animate) {
 function buttons() {
   $("turn").hidden = flipped; $("no").hidden = !flipped; $("yes").hidden = !flipped;
 }
+function showTop(list) {
+  const ol = $("top5"); ol.textContent = "";
+  list.slice(0, 5).forEach(i => {
+    const li = document.createElement("li"), em = document.createElement("em"), sp = document.createElement("span");
+    em.textContent = W[i][0] + " · " + W[i][1]; sp.textContent = "×" + S.miss[i];
+    li.append(em, sp); ol.appendChild(li);
+  });
+}
 function showDone() {
   card.hidden = true; $("done").hidden = false;
-  const m = Object.keys(S.miss).length;
-  $("doneTxt").textContent = m ? `Te costaron ${m} ${m === 1 ? "palabra" : "palabras"} (${S.misses} ${S.misses === 1 ? "fallo" : "fallos"} en total).` : "Sin un solo fallo. Bravissimo.";
-  $("redoMiss").hidden = !m;
   $("turn").hidden = true; $("no").hidden = true; $("yes").hidden = true;
+  const list = hardList(), m = list.length;
+  if (S.mode === "hard") {
+    $("doneH").textContent = m ? "Ronda terminada" : (S.roundSize ? "Lista vacía" : "Aún no hay falladas");
+    $("doneTxt").textContent = m ? `Siguen ${m} en la lista. Las que más te cuestan:` : (S.roundSize ? "Ya no te queda ninguna fallada. Bravissimo." : "Cuando falles alguna en «Todas», aparecerá aquí.");
+    showTop(list);
+    $("again").textContent = "Otra ronda"; $("again").hidden = !m;
+    $("redoMiss").textContent = "Volver a todas"; $("redoMiss").hidden = false;
+  } else {
+    $("doneH").textContent = "Las 100, hechas";
+    $("doneTxt").textContent = m ? `Te quedan ${m} ${m === 1 ? "palabra" : "palabras"} en la lista de falladas.` : "Sin falladas pendientes. Bravissimo.";
+    showTop(list);
+    $("again").textContent = "Empezar otra vez"; $("again").hidden = false;
+    $("redoMiss").textContent = "Repasar las más falladas"; $("redoMiss").hidden = !m;
+  }
 }
-function flip() { if (!S.deck.length) return; flipped = !flipped; card.classList.toggle("flip", flipped); buttons(); }
+function startHard() { S.mode = "hard"; S.hard = hardList(); S.roundSize = S.hard.length; pickSide(); save(); render(true); }
+function startAll() { S.mode = "all"; pickSide(); save(); render(true); }
+function flip() { if (!deck().length) return; flipped = !flipped; card.classList.toggle("flip", flipped); buttons(); }
 function answer(ok) {
-  if (!flipped || !S.deck.length) return;
-  const i = S.deck.shift();
-  if (ok) S.known.push(i);
-  else { S.miss[i] = (S.miss[i] || 0) + 1; S.misses++; S.deck.splice(Math.min(4 + Math.floor(Math.random() * 3), S.deck.length), 0, i); }
+  const d = deck();
+  if (!flipped || !d.length) return;
+  const i = d.shift();
+  if (S.mode === "hard") {
+    if (ok) { S.miss[i] = (S.miss[i] || 1) - 1; if (S.miss[i] <= 0) delete S.miss[i]; }
+    else { S.miss[i] = (S.miss[i] || 0) + 1; S.misses++; d.splice(Math.min(3 + Math.floor(Math.random() * 3), d.length), 0, i); }
+  } else {
+    if (ok) S.known.push(i);
+    else { S.miss[i] = (S.miss[i] || 0) + 1; S.misses++; d.splice(Math.min(4 + Math.floor(Math.random() * 3), d.length), 0, i); }
+  }
   pickSide(); save(); render(true);
 }
 function speak(e) {
   e.stopPropagation();
   try {
-    const w = W[S.deck[0]][0].replace(/ \/ /g, ", ");
+    const w = W[deck()[0]][0].replace(/ \/ /g, ", ");
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(w); u.lang = "it-IT"; u.rate = .85;
     const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("it")); if (v) u.voice = v;
@@ -256,13 +315,14 @@ $("turn").onclick = flip;
 $("yes").onclick = () => answer(true);
 $("no").onclick = () => answer(false);
 $("fSpeak").onclick = speak; $("bSpeak").onclick = speak;
-$("again").onclick = () => { const d = S.dir; S = fresh(); S.dir = d; pickSide(); save(); render(true); };
-$("redoMiss").onclick = () => { const ids = Object.keys(S.miss).map(Number); const d = S.dir; S = fresh(); S.dir = d; S.deck = shuffle(ids); S.known = [...Array(N).keys()].filter(i => !ids.includes(i)); pickSide(); save(); render(true); };
+$("again").onclick = () => { if (S.mode === "hard") { startHard(); return; } S.deck = shuffle([...Array(N).keys()]); S.known = []; S.misses = 0; startAll(); };
+$("redoMiss").onclick = () => { if (S.mode === "hard") startAll(); else startHard(); };
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => { if (b.dataset.mode === S.mode) return; if (b.dataset.mode === "hard") startHard(); else startAll(); });
 $("menu").onclick = () => { $("sheet").hidden = false; };
 $("close").onclick = () => { $("sheet").hidden = true; };
 $("sheet").onclick = e => { if (e.target.id === "sheet") $("sheet").hidden = true; };
 document.querySelectorAll(".opt[data-dir]").forEach(b => b.onclick = () => { S.dir = b.dataset.dir; pickSide(); save(); render(false); });
-$("shuffle").onclick = () => { shuffle(S.deck); save(); render(true); $("sheet").hidden = true; };
+$("shuffle").onclick = () => { shuffle(deck()); save(); render(true); $("sheet").hidden = true; };
 let armed = false;
 $("reset").onclick = () => {
   if (!armed) { armed = true; $("reset").textContent = "Toca otra vez para confirmar"; setTimeout(() => { armed = false; $("reset").textContent = "Borrar el progreso y empezar de cero"; }, 3000); return; }
