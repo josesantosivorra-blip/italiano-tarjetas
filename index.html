@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Italiano en tarjetas</title>
-<meta name="claude:search" content="Tarjetas de vocabulario italiano-español en tres listas: las 100 palabras más usadas, las 100 siguientes y 100 de nivel C1–C2. Cada ronda pasa por la lista una vez; al girar la tarjeta sale la traducción con una frase de ejemplo, y al terminar puedes repetir la lista o solo las falladas. Tarjeta blanca y roja sobre fondo verde. Flashcards, tarjetas de memoria.">
+<meta name="claude:search" content="Tarjetas de vocabulario italiano-español en tres listas: las 100 palabras más usadas, las 100 siguientes y 100 de nivel C1–C2. Cada ronda pasa por la lista una vez; al girar la tarjeta sale la traducción con una frase de ejemplo, y al terminar puedes repetir la lista o solo las falladas. Tarjeta blanca por delante y azul por detrás sobre fondo verde. Flashcards, tarjetas de memoria.">
 <meta name="theme-color" content="#136b45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,12 +18,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, learning: calm, quick to use with one thumb
-   IDEA a box of Italian cards: white face, red back, on a green table (the flag, shown by turning a card)
+   IDEA a box of Italian cards: white face, azzurro back (the national team blue), on a green table
    PICTURE the card itself; the menu is the three decks laid out as cards
-   COLOUR green ground #136b45, white card, red #c8102e back, ink #14231b
+   COLOUR green ground #136b45, white card, azzurro #1b5fa8 back, red #c8102e only for fails, ink #14231b
    TYPE Bodoni Moda (Italian lettering) for words + Inter for the interface
    LAYOUT one screen: header, progress, card filling the middle, answer buttons at the thumb */
-:root{color-scheme:light dark;--bg:light-dark(#136b45,#0a2a1c);--ink:#14231b;--paper:light-dark(#ffffff,#f3f1ea);--red:light-dark(#c8102e,#a90e27);--on:#ffffff;--soft:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.62));--line:rgba(255,255,255,.22);--green:#136b45}
+:root{color-scheme:light dark;--bg:light-dark(#136b45,#0a2a1c);--ink:#14231b;--paper:light-dark(#ffffff,#f3f1ea);--red:light-dark(#c8102e,#a90e27);--on:#ffffff;--soft:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.62));--line:rgba(255,255,255,.22);--green:#136b45;--azz:light-dark(#1b5fa8,#174f8c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -62,7 +62,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:18px;box-shadow:0 2px 0 rgba(0,0,0,.18),0 18px 40px -18px rgba(0,0,0,.5);overflow:hidden}
 .face::before{content:"";position:absolute;inset:9px;border-radius:15px;border:1.5px solid currentColor;opacity:.16;pointer-events:none}
 .front{background:var(--paper);color:var(--ink)}
-.back{background:var(--red);color:#fff;transform:rotateY(180deg)}
+.back{background:var(--azz);color:#fff;transform:rotateY(180deg)}
 .top,.bot{display:flex;justify-content:space-between;align-items:center;font-size:14px;position:relative;gap:8px}
 .lang{opacity:.65}
 .num{font:italic 500 18px "Bodoni Moda",Georgia,serif;opacity:.75;white-space:nowrap}

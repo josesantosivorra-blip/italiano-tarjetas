@@ -1,5 +1,5 @@
 // Sirve la copia guardada al instante y actualiza en segundo plano (la próxima apertura ya trae lo nuevo).
-const CACHE = "italiano-v3";
+const CACHE = "italiano-v4";
 const FILES = ["./", "./index.html", "./words.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
