@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Italiano en tarjetas</title>
-<meta name="claude:search" content="Tarjetas de vocabulario italiano-español en tres listas: las 100 palabras más usadas, las 100 siguientes y 100 de nivel C1–C2. Cada ronda pasa por la lista una vez; al girar la tarjeta sale la traducción con una frase de ejemplo, y al terminar puedes repetir la lista o solo las falladas. Tarjeta blanca por delante y azul por detrás sobre fondo verde. Flashcards, tarjetas de memoria.">
+<title>Tarjetas de idiomas</title>
+<meta name="claude:search" content="Tarjetas de vocabulario de italiano e inglés con traducción al español, en tres listas por idioma: las 100 palabras más usadas, las 100 siguientes y 100 de nivel C1–C2. Tocas para girar y deslizas a un lado u otro según la supieras; al girar sale una frase de ejemplo, y al terminar puedes repetir la lista o solo las falladas. Tarjeta blanca por delante y azul por detrás sobre fondo verde. Flashcards, tarjetas de memoria.">
 <meta name="theme-color" content="#136b45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Italiano">
+<meta name="apple-mobile-web-app-title" content="Idiomas">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Lexend:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, learning: calm, quick to use with one thumb
    IDEA a box of Italian cards: white face, azzurro back (the national team blue), on a green table
    PICTURE the card itself; the menu is the three decks laid out as cards
    COLOUR green ground #136b45, white card, azzurro #1b5fa8 back, red #c8102e only for fails, ink #14231b
-   TYPE Bodoni Moda (Italian lettering) for words + Inter for the interface
+   TYPE Bodoni Moda for headings only; Lexend (built for legibility) for every word on the cards; Inter for the interface
    LAYOUT one screen: header, progress, card filling the middle, answer buttons at the thumb */
 :root{color-scheme:light dark;--bg:light-dark(#136b45,#0a2a1c);--ink:#14231b;--paper:light-dark(#ffffff,#f3f1ea);--red:light-dark(#c8102e,#a90e27);--on:#ffffff;--soft:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.62));--line:rgba(255,255,255,.22);--green:#136b45;--azz:light-dark(#1b5fa8,#174f8c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -37,6 +37,10 @@ h1{font:500 24px/1.05 "Bodoni Moda",Georgia,serif;margin:0;letter-spacing:-.01em
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .menu{flex:1;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px}
 .intro{margin:0;color:var(--soft);font-size:16px}
+.tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:rgba(0,0,0,.18);border-radius:14px;padding:4px;gap:4px;flex:none}
+.tab{height:44px;border:0;border-radius:10px;background:transparent;color:var(--on);font:500 16px Inter,sans-serif;cursor:pointer}
+.tab.on{background:#fff;color:#0d4f33;font-weight:600}
+.bot .hint{font-size:14px}
 .decks{display:grid;gap:12px}
 .deck{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;text-align:left;background:var(--paper);color:var(--ink);border:0;border-radius:20px;padding:18px 18px 16px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.18),0 14px 30px -18px rgba(0,0,0,.5);font:inherit}
 .deck::before{content:"";position:absolute;inset:7px;border-radius:14px;border:1.5px solid currentColor;opacity:.12;pointer-events:none}
@@ -65,17 +69,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .back{background:var(--azz);color:#fff;transform:rotateY(180deg)}
 .top,.bot{display:flex;justify-content:space-between;align-items:center;font-size:14px;position:relative;gap:8px}
 .lang{opacity:.65}
-.num{font:italic 500 18px "Bodoni Moda",Georgia,serif;opacity:.75;white-space:nowrap}
+.num{font:500 15px Lexend,Inter,sans-serif;opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mid{align-self:center;text-align:center;display:grid;gap:10px;padding:0 4px;overflow:hidden}
-.word{font:500 clamp(42px,12.5vw,74px)/1.05 "Bodoni Moda",Georgia,serif;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
-.back .word{font-size:clamp(34px,10vw,56px)}
+.word{font:500 clamp(38px,11.5vw,64px)/1.12 Lexend,Inter,system-ui,sans-serif;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
+.back .word{font-size:clamp(30px,9vw,48px)}
 .note{font-size:15px;line-height:1.35;opacity:.8}
 .ex{margin-top:8px;padding-top:14px;border-top:1px solid rgba(255,255,255,.35);display:grid;gap:4px;text-wrap:pretty}
-.ex .it{font:italic 500 21px/1.3 "Bodoni Moda",Georgia,serif}
+.ex .it{font:500 19px/1.35 Lexend,Inter,sans-serif}
 .ex .es{font-size:16px;line-height:1.4;opacity:.85}
 .hint{opacity:.6}
 .speak{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;opacity:.8}
 .speak svg{width:20px;height:20px}
+.speak.talk{opacity:1;background:currentColor}
+.speak.talk svg{color:var(--paper)}
+.back .speak.talk svg{color:var(--azz)}
 .card.in{animation:in .32s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(14px) scale(.97)}}
 .tag{position:absolute;top:24px;z-index:3;font:600 15px Inter,sans-serif;padding:6px 12px;border-radius:999px;opacity:0;pointer-events:none;background:#fff}
@@ -94,7 +101,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .score small{font-size:.45em;color:#4a5a51}
 .fails{flex:1;min-height:0;overflow-y:auto;list-style:none;margin:0;padding:0;text-align:left;border-top:1px solid #e3e7e4}
 .fails li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e3e7e4;padding:7px 2px;font-size:15px}
-.fails em{font:italic 500 18px "Bodoni Moda",Georgia,serif}
+.fails em{font:500 16px Lexend,Inter,sans-serif;font-style:normal}
 .fails span{color:#4a5a51;text-align:right}
 .done .btn{flex:none;border-color:var(--green);height:52px}
 .done .btn.yes{background:var(--green);color:#fff}
@@ -109,18 +116,22 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .opt.warn{color:var(--red)}
 #close{background:var(--green);color:#fff;border-color:var(--green)}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card.in{animation:none}}
-@media(max-height:680px){.ex .it{font-size:18px}.ex .es{font-size:15px}.back .word{font-size:clamp(30px,9vw,44px)}}
+@media(max-height:680px){.ex .it{font-size:17px}.ex .es{font-size:15px}.back .word{font-size:clamp(28px,8.5vw,40px)}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <button class="chip ret" id="home" type="button" hidden>‹ Listas</button>
-    <h1 id="title">Italiano en tarjetas</h1>
+    <h1 id="title">Tarjetas de idiomas</h1>
     <button class="chip" id="menuBtn" type="button">Ajustes</button>
   </header>
 
   <main class="menu" id="menu">
+    <nav class="tabs" aria-label="Idioma">
+      <button class="tab" data-lang="it" type="button">Italiano</button>
+      <button class="tab" data-lang="en" type="button">Inglés</button>
+    </nav>
     <p class="intro">Elige una lista. Cada ronda pasa por todas sus palabras una sola vez.</p>
     <div class="decks" id="decks"></div>
   </main>
@@ -136,7 +147,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
         <span class="tag r" id="tagR">La sabía</span>
         <div class="card" id="card">
           <div class="face front">
-            <div class="top"><span class="lang" id="fLang">italiano</span><span class="num" id="fNum"></span></div>
+            <div class="top"><span class="lang" id="fLang"></span><span class="num" id="fNum"></span></div>
             <div class="mid"><div class="word" id="fWord"></div></div>
             <div class="bot"><span class="hint">Toca para girar</span><button class="speak" id="fSpeak" type="button" aria-label="Escuchar la palabra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
           </div>
@@ -147,7 +158,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
               <div class="note" id="bNote"></div>
               <div class="ex"><span class="it" id="exIt"></span><span class="es" id="exEs"></span></div>
             </div>
-            <div class="bot"><span class="hint">Desliza o elige abajo</span><button class="speak" id="bSpeak" type="button" aria-label="Escuchar la frase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+            <div class="bot"><span class="hint">← No la sabía · La sabía →</span><button class="speak" id="bSpeak" type="button" aria-label="Escuchar la frase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
           </div>
         </div>
         <div class="done" id="done" hidden>
@@ -160,11 +171,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
           <button class="btn yes" id="repeat" type="button">Repetir la lista</button>
         </div>
       </div>
-    </div>
-    <div class="acts" id="acts">
-      <button class="btn turn" id="turn" type="button">Ver traducción</button>
-      <button class="btn no" id="no" type="button" hidden>No la sabía</button>
-      <button class="btn yes" id="yes" type="button" hidden>La sabía</button>
     </div>
   </section>
 </div>
@@ -182,10 +188,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 
 <script src="words.js"></script>
+<script src="words-en.js"></script>
 <script>
 {
 const LISTS = window.LISTS || [];
 const KEY = "italiano-tarjetas-v2", OLD = "italiano100-v1";
+const LANG = { it: { name: "italiano", tts: "it-IT" }, en: { name: "inglés", tts: "en-GB" } };
+const lg = l => l.lang || "it";
 const $ = id => document.getElementById(id);
 const card = $("card"), slot = $("slot");
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -204,6 +213,7 @@ function load(hot) {
     try { const o = JSON.parse(localStorage.getItem(OLD)); if (o && (o.dir === "es" || o.dir === "mix")) s.dir = o.dir; } catch (e) {}
   }
   s.dir = ["it", "es", "mix"].includes(s.dir) ? s.dir : "it";
+  s.lang = s.lang === "en" ? "en" : "it";
   for (const l of LISTS) {
     const r = s.lists[l.id];
     if (!r || !Array.isArray(r.q) || !Array.isArray(r.fail) || r.q.some(i => !l.words[i])) s.lists[l.id] = newRound(l);
@@ -220,7 +230,8 @@ function renderMenu() {
   $("menu").hidden = false; $("study").hidden = true; $("home").hidden = true; $("restart").hidden = true;
   $("title").hidden = false;
   const box = $("decks"); box.textContent = "";
-  for (const l of LISTS) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.lang === S.lang));
+  for (const l of LISTS.filter(l => lg(l) === S.lang)) {
     const r = S.lists[l.id], n = r.q.length, b = el("button", "deck");
     b.type = "button";
     const bar = el("div", "dbar"), fill = el("i"); fill.style.width = (n ? r.pos / n * 100 : 0) + "%"; bar.appendChild(fill);
@@ -246,11 +257,12 @@ function render(animate) {
   $("st2").textContent = ""; $("st2").appendChild(el("b", "", Math.min(r.pos + 1, n) + " de " + n));
   $("st3").textContent = "Fallos "; $("st3").appendChild(el("b", "", r.fail.length));
   if (r.pos >= n) { showDone(); return; }
-  $("done").hidden = true; card.hidden = false; $("acts").hidden = false;
+  $("done").hidden = true; card.hidden = false;
   const i = r.q[r.pos], w = l.words[i], it = S.side === "it";
   card.style.transition = "none"; card.classList.remove("flip", "in"); flipped = false;
-  $("fLang").textContent = it ? "italiano" : "español"; $("fWord").textContent = it ? w[0] : w[1];
-  $("bLang").textContent = it ? "español" : "italiano"; $("bWord").textContent = it ? w[1] : w[0];
+  const nm = LANG[lg(l)].name;
+  $("fLang").textContent = it ? nm : "español"; $("fWord").textContent = it ? w[0] : w[1];
+  $("bLang").textContent = it ? "español" : nm; $("bWord").textContent = it ? w[1] : w[0];
   const tag = (r.pos + 1) + "/" + n; $("fNum").textContent = tag; $("bNum").textContent = tag;
   $("bNote").textContent = w[4] || ""; $("bNote").hidden = !w[4];
   $("exIt").textContent = w[2] || ""; $("exEs").textContent = w[3] || "";
@@ -258,16 +270,14 @@ function render(animate) {
   $("fSpeak").hidden = !it || !canSpeak; $("bSpeak").hidden = !canSpeak;
   void card.offsetWidth; card.style.transition = "";
   if (animate) card.classList.add("in");
-  buttons();
 }
-function buttons() { $("turn").hidden = flipped; $("no").hidden = !flipped; $("yes").hidden = !flipped; }
 
 function showDone() {
   const l = L(), r = R(), n = r.q.length, f = r.fail.length;
-  card.hidden = true; $("done").hidden = false; $("acts").hidden = true;
+  card.hidden = true; $("done").hidden = false;
   $("doneH").textContent = r.kind === "fail" ? "Repaso terminado" : "Lista terminada";
   $("score").textContent = r.ok + " "; $("score").appendChild(el("small", "", "de " + n));
-  $("doneTxt").textContent = f ? (f === 1 ? "Has fallado esta:" : "Has fallado estas " + f + ":") : "Sin un solo fallo. Bravissimo.";
+  $("doneTxt").textContent = f ? (f === 1 ? "Has fallado esta:" : "Has fallado estas " + f + ":") : "Sin un solo fallo. " + (lg(l) === "en" ? "Well done!" : "Bravissimo.");
   const ul = $("fails"); ul.textContent = "";
   r.fail.forEach(i => { const li = el("li"); li.append(el("em", "", l.words[i][0]), el("span", "", l.words[i][1])); ul.appendChild(li); });
   ul.hidden = !f; $("spacer").hidden = !!f;
@@ -275,7 +285,7 @@ function showDone() {
   $("repeat").textContent = r.kind === "fail" ? "Repetir la lista completa" : "Repetir la lista";
 }
 
-function flip() { const r = R(); if (!r || r.pos >= r.q.length) return; flipped = !flipped; card.classList.toggle("flip", flipped); buttons(); }
+function flip() { const r = R(); if (!r || r.pos >= r.q.length) return; flipped = !flipped; card.classList.toggle("flip", flipped); }
 function answer(ok) {
   const r = R();
   if (!r || !flipped || r.pos >= r.q.length) return;
@@ -283,13 +293,25 @@ function answer(ok) {
   r.pos++;
   pickSide(); save(); render(true);
 }
+/* Voz del móvil. En iPhone: no cancelar justo antes de hablar (Safari se traga la frase) y el modo silencio la apaga. */
+let voices = [];
+const loadVoices = () => { try { voices = speechSynthesis.getVoices() || []; } catch (e) {} };
+if ("speechSynthesis" in window) { loadVoices(); try { speechSynthesis.addEventListener("voiceschanged", loadVoices); } catch (e) {} }
 function say(text, e) {
-  if (e) e.stopPropagation();
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  const btn = e && e.currentTarget;
   try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/ \/ /g, ", ")); u.lang = "it-IT"; u.rate = .85;
-    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("it")); if (v) u.voice = v;
-    speechSynthesis.speak(u);
+    const ss = speechSynthesis;
+    if (ss.speaking || ss.pending) { ss.cancel(); }
+    if (!voices.length) loadVoices();
+    const code = LANG[lg(L())].tts;
+    const u = new SpeechSynthesisUtterance(text.replace(/ \/ /g, ", "));
+    u.lang = code; u.rate = .9; u.volume = 1;
+    const v = voices.find(v => v.lang && v.lang.replace("_", "-") === code) || voices.find(v => v.lang && v.lang.startsWith(code.slice(0, 2)));
+    if (v) u.voice = v;
+    if (btn) { btn.classList.add("talk"); const off = () => btn.classList.remove("talk"); u.onend = off; u.onerror = off; setTimeout(off, 8000); }
+    ss.speak(u);
+    if (ss.paused) ss.resume();
   } catch (err) {}
 }
 const cur = () => L().words[R().q[R().pos]];
@@ -317,9 +339,7 @@ slot.addEventListener("pointerup", () => {
 });
 slot.addEventListener("pointercancel", () => { x0 = null; clearDrag(); });
 
-$("turn").onclick = flip;
-$("yes").onclick = () => answer(true);
-$("no").onclick = () => answer(false);
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => { S.lang = t.dataset.lang; save(); renderMenu(); });
 $("home").onclick = () => { S.cur = null; save(); render(false); };
 $("repeat").onclick = () => { S.lists[S.cur] = newRound(L()); pickSide(); save(); render(true); };
 $("onlyFails").onclick = () => { S.lists[S.cur] = newRound(L(), R().fail, "fail"); pickSide(); save(); render(true); };

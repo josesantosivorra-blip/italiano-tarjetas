@@ -1,6 +1,6 @@
 {
-  "name": "Italiano en tarjetas",
-  "short_name": "Italiano",
+  "name": "Tarjetas de idiomas",
+  "short_name": "Idiomas",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
