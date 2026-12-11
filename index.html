@@ -74,7 +74,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .lang{opacity:.65}
 .num{font:500 15px Lexend,Inter,sans-serif;opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mid{align-self:center;text-align:center;display:grid;gap:10px;padding:0 4px;overflow:hidden}
-.word{font:500 clamp(38px,11.5vw,64px)/1.12 Lexend,Inter,system-ui,sans-serif;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
+.word{font:500 clamp(38px,11.5vw,64px)/1.12 Lexend,Inter,system-ui,sans-serif;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:normal;hyphens:none}
+.word.tight{overflow-wrap:anywhere}
 .back .word{font-size:clamp(30px,9vw,48px)}
 .note{font-size:15px;line-height:1.35;opacity:.8}
 .ex{margin-top:8px;padding-top:14px;border-top:1px solid rgba(255,255,255,.35);display:grid;gap:4px;text-wrap:pretty}
@@ -296,9 +297,25 @@ function render(animate) {
   $("exIt").textContent = w[2] || ""; $("exEs").textContent = w[3] || "";
   const canSpeak = "speechSynthesis" in window;
   $("fSpeak").hidden = !it || !canSpeak; $("bSpeak").hidden = !canSpeak;
+  fitAll();
   void card.offsetWidth; card.style.transition = "";
   if (animate) card.classList.add("in");
 }
+
+/* La letra empieza en su tamaño normal y baja hasta que la palabra cabe entera, sin partirla ni cortarla */
+function fit(w) {
+  const mid = w.parentNode;
+  w.style.fontSize = ""; w.classList.remove("tight");
+  let size = parseFloat(getComputedStyle(w).fontSize);
+  const face = mid.parentNode, cs = getComputedStyle(face);
+  const room = face.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - face.querySelector(".top").offsetHeight - face.querySelector(".bot").offsetHeight - 16;
+  const over = () => w.scrollWidth > w.clientWidth + 1 || mid.scrollHeight > room;
+  while (over() && size > 18) { size -= 2; w.style.fontSize = size + "px"; }
+  if (over()) w.classList.add("tight");
+}
+function fitAll() { if (!card.hidden && S && S.cur) { fit($("fWord")); fit($("bWord")); } }
+addEventListener("resize", fitAll);
+document.fonts && document.fonts.ready.then(fitAll);
 
 function showDone() {
   const l = L(), r = R(), n = r.q.length, f = r.fail.length;
