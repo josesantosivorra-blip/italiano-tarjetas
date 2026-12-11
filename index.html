@@ -36,6 +36,9 @@ h1{font:500 24px/1.05 "Bodoni Moda",Georgia,serif;margin:0;letter-spacing:-.01em
 .chip.ret{padding-left:10px}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .menu{flex:1;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px}
+.lvls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:none}
+.lvl-b{height:44px;border:1.5px solid rgba(255,255,255,.35);border-radius:12px;background:transparent;color:var(--on);font:600 16px Lexend,Inter,sans-serif;cursor:pointer;padding:0}
+.lvl-b.on{background:#fff;border-color:#fff;color:#0d4f33}
 .intro{margin:0;color:var(--soft);font-size:16px}
 .tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:rgba(0,0,0,.18);border-radius:14px;padding:4px;gap:4px;flex:none}
 .tab{height:44px;border:0;border-radius:10px;background:transparent;color:var(--on);font:500 16px Inter,sans-serif;cursor:pointer}
@@ -132,7 +135,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <button class="tab" data-lang="it" type="button">Italiano</button>
       <button class="tab" data-lang="en" type="button">Inglés</button>
     </nav>
-    <p class="intro">Elige una lista. Cada ronda pasa por todas sus palabras una sola vez.</p>
+    <nav class="lvls" id="lvls" aria-label="Nivel"></nav>
+    <p class="intro" id="intro">Elige una lista. Cada ronda pasa por todas sus palabras una sola vez, en un orden distinto.</p>
     <div class="decks" id="decks"></div>
   </main>
 
@@ -149,7 +153,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
           <div class="face front">
             <div class="top"><span class="lang" id="fLang"></span><span class="num" id="fNum"></span></div>
             <div class="mid"><div class="word" id="fWord"></div></div>
-            <div class="bot"><span class="hint">Toca para girar</span><button class="speak" id="fSpeak" type="button" aria-label="Escuchar la palabra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+            <div class="bot"><span class="hint" id="fHint">Toca para girar</span><button class="speak" id="fSpeak" type="button" aria-label="Escuchar la palabra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
           </div>
           <div class="face back">
             <div class="top"><span class="lang" id="bLang">español</span><span class="num" id="bNum"></span></div>
@@ -187,11 +191,22 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   </div>
 </div>
 
-<script src="words.js"></script>
-<script src="words-en.js"></script>
+<script src="data/load.js"></script>
+<script src="data/it-A1.js"></script>
+<script src="data/it-A2.js"></script>
+<script src="data/it-B1.js"></script>
+<script src="data/it-B2.js"></script>
+<script src="data/it-C1.js"></script>
+<script src="data/it-C2.js"></script>
+<script src="data/en-A1.js"></script>
+<script src="data/en-A2.js"></script>
+<script src="data/en-B1.js"></script>
+<script src="data/en-B2.js"></script>
+<script src="data/en-C1.js"></script>
+<script src="data/en-C2.js"></script>
 <script>
 {
-const LISTS = window.LISTS || [];
+const LISTS = window.LISTS || [], LEVELS = window.LEVELS || ["A1"];
 const KEY = "italiano-tarjetas-v2", OLD = "italiano100-v1";
 const LANG = { it: { name: "italiano", tts: "it-IT" }, en: { name: "inglés", tts: "en-GB" } };
 const lg = l => l.lang || "it";
@@ -201,7 +216,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const byId = id => LISTS.find(l => l.id === id);
 const plural = (n, a, b) => n + " " + (n === 1 ? a : b);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-let S, flipped = false;
+let S, flipped = false, revealed = false;
 
 /* Ronda cerrada: q = orden de esta ronda, pos = por cuál va, fail = falladas en esta ronda */
 const newRound = (l, ids, kind) => ({ q: shuffle(ids ? [...ids] : [...l.words.keys()]), pos: 0, ok: 0, fail: [], kind: kind || "all" });
@@ -214,6 +229,12 @@ function load(hot) {
   }
   s.dir = ["it", "es", "mix"].includes(s.dir) ? s.dir : "it";
   s.lang = s.lang === "en" ? "en" : "it";
+  if (!s.lvl || typeof s.lvl !== "object") s.lvl = {};
+  for (const k of ["it", "en"]) if (!LEVELS.includes(s.lvl[k])) s.lvl[k] = "A1";
+  /* listas de la versión anterior: sus palabras son las primeras 200 del A1, en el mismo orden */
+  const MOVE = { top100: "it-A1-1", next100: "it-A1-2", "en-top100": "en-A1-1", "en-next100": "en-A1-2" };
+  for (const o in MOVE) { if (s.lists[o] && !s.lists[MOVE[o]]) s.lists[MOVE[o]] = s.lists[o]; delete s.lists[o]; if (s.cur === o) s.cur = MOVE[o]; }
+  for (const id in s.lists) if (!byId(id)) delete s.lists[id];
   for (const l of LISTS) {
     const r = s.lists[l.id];
     if (!r || !Array.isArray(r.q) || !Array.isArray(r.fail) || r.q.some(i => !l.words[i])) s.lists[l.id] = newRound(l);
@@ -231,7 +252,14 @@ function renderMenu() {
   $("title").hidden = false;
   const box = $("decks"); box.textContent = "";
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.lang === S.lang));
-  for (const l of LISTS.filter(l => lg(l) === S.lang)) {
+  const lv = S.lvl[S.lang], nav = $("lvls"); nav.textContent = "";
+  for (const v of LEVELS) {
+    const c = el("button", "lvl-b" + (v === lv ? " on" : ""), v); c.type = "button";
+    c.setAttribute("aria-pressed", v === lv);
+    c.onclick = () => { S.lvl[S.lang] = v; save(); renderMenu(); };
+    nav.appendChild(c);
+  }
+  for (const l of LISTS.filter(l => lg(l) === S.lang && l.level === lv)) {
     const r = S.lists[l.id], n = r.q.length, b = el("button", "deck");
     b.type = "button";
     const bar = el("div", "dbar"), fill = el("i"); fill.style.width = (n ? r.pos / n * 100 : 0) + "%"; bar.appendChild(fill);
@@ -241,8 +269,8 @@ function renderMenu() {
     else { a.textContent = r.kind === "fail" ? "Repasando falladas: " : "Vas por la "; a.appendChild(el("b", "", (r.pos + 1) + " de " + n)); }
     st.appendChild(a);
     if (r.fail.length) st.appendChild(el("span", "bad", plural(r.fail.length, "fallada", "falladas")));
-    b.append(el("h2", "", l.name), el("span", "rng", l.range), el("span", "lvl", l.level + " · " + l.words.length + " palabras"), bar, st);
-    b.onclick = () => { S.cur = l.id; pickSide(); save(); render(true); };
+    b.append(el("h2", "", l.name), el("span", "rng", l.range), el("span", "lvl", "Nivel " + l.level + " · lista " + l.k + " de 3"), bar, st);
+    b.onclick = () => { if (r.pos === 0) r.q = shuffle(r.q); S.cur = l.id; pickSide(); save(); render(true); };
     box.appendChild(b);
   }
 }
@@ -259,7 +287,7 @@ function render(animate) {
   if (r.pos >= n) { showDone(); return; }
   $("done").hidden = true; card.hidden = false;
   const i = r.q[r.pos], w = l.words[i], it = S.side === "it";
-  card.style.transition = "none"; card.classList.remove("flip", "in"); flipped = false;
+  card.style.transition = "none"; card.classList.remove("flip", "in"); flipped = false; revealed = false; $("fHint").textContent = "Toca para girar";
   const nm = LANG[lg(l)].name;
   $("fLang").textContent = it ? nm : "español"; $("fWord").textContent = it ? w[0] : w[1];
   $("bLang").textContent = it ? "español" : nm; $("bWord").textContent = it ? w[1] : w[0];
@@ -285,10 +313,10 @@ function showDone() {
   $("repeat").textContent = r.kind === "fail" ? "Repetir la lista completa" : "Repetir la lista";
 }
 
-function flip() { const r = R(); if (!r || r.pos >= r.q.length) return; flipped = !flipped; card.classList.toggle("flip", flipped); }
+function flip() { const r = R(); if (!r || r.pos >= r.q.length) return; flipped = !flipped; if (flipped) revealed = true; $("fHint").textContent = revealed ? "← No la sabía · La sabía →" : "Toca para girar"; card.classList.toggle("flip", flipped); }
 function answer(ok) {
   const r = R();
-  if (!r || !flipped || r.pos >= r.q.length) return;
+  if (!r || !revealed || r.pos >= r.q.length) return;
   if (ok) r.ok++; else r.fail.push(r.q[r.pos]);
   r.pos++;
   pickSide(); save(); render(true);
@@ -325,9 +353,9 @@ slot.addEventListener("pointerdown", e => { if (e.target.closest(".speak,.done")
 slot.addEventListener("pointermove", e => {
   if (x0 === null) return;
   dx = e.clientX - x0; if (Math.abs(dx) > 8) moved = true;
-  if (!flipped || !moved) return;
+  if (!revealed || !moved) return;
   card.style.transition = "none";
-  card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg) rotateY(180deg)`;
+  card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)` + (flipped ? " rotateY(180deg)" : "");
   const p = Math.min(Math.abs(dx) / 90, 1);
   $("tagR").style.opacity = dx > 0 ? p : 0; $("tagL").style.opacity = dx < 0 ? p : 0;
 });
@@ -335,7 +363,7 @@ slot.addEventListener("pointerup", () => {
   if (x0 === null) return;
   const d = dx; x0 = null; clearDrag();
   if (!moved) { flip(); return; }
-  if (flipped && Math.abs(d) > 90) answer(d > 0);
+  if (revealed && Math.abs(d) > 90) answer(d > 0);
 });
 slot.addEventListener("pointercancel", () => { x0 = null; clearDrag(); });
 
