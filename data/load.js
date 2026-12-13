@@ -11,3 +11,8 @@ window.addLevel = (lang, level, txt) => {
       range: `${k * 100 + 1}–${k * 100 + part.length}`, words: part });
   }
 };
+// Pronunciación escrita a la española (sílaba fuerte en mayúsculas), por idioma y palabra.
+window.PRON = { it: {}, en: {} };
+window.addPron = (lang, txt) => {
+  for (const l of txt.split("\n")) { const i = l.indexOf("|"); if (i > 0) window.PRON[lang][l.slice(0, i).trim()] = l.slice(i + 1).trim(); }
+};
