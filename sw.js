@@ -1,7 +1,7 @@
 // Con internet: siempre la versión nueva de la red (sin la memoria del navegador) y se guarda copia.
 // Sin internet: la copia guardada.
-const CACHE = "italiano-v11";
-const FILES = ["./", "./index.html", "./data/load.js", "./data/it-A1.js", "./data/it-A2.js", "./data/it-B1.js", "./data/it-B2.js", "./data/it-C1.js", "./data/it-C2.js", "./data/en-A1.js", "./data/en-A2.js", "./data/en-B1.js", "./data/en-B2.js", "./data/en-C1.js", "./data/en-C2.js", "./data/pron-it.js", "./data/pron-en.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "italiano-v12";
+const FILES = ["./", "./index.html", "./data/load.js", "./data/it-A1.js", "./data/it-A2.js", "./data/it-B1.js", "./data/it-B2.js", "./data/it-C1.js", "./data/it-C2.js", "./data/en-A1.js", "./data/en-A2.js", "./data/en-B1.js", "./data/en-B2.js", "./data/en-C1.js", "./data/en-C2.js", "./data/pron-it.js", "./data/pron-en.js", "./data/en-EX.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => fetch(f, { cache: "reload" }).then(r => r.ok && c.put(f, r)).catch(() => {})))));

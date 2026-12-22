@@ -38,6 +38,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .menu{flex:1;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px}
 .lvls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:none}
 .lvl-b{height:44px;border:1.5px solid rgba(255,255,255,.35);border-radius:12px;background:transparent;color:var(--on);font:600 16px Lexend,system-ui,sans-serif;cursor:pointer;padding:0}
+.lvl-b.full{grid-column:1/-1}
 .lvl-b.on{background:#fff;border-color:#fff;color:#0d4f33}
 .intro{margin:0;color:var(--soft);font-size:16px}
 .tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:rgba(0,0,0,.18);border-radius:14px;padding:4px;gap:4px;flex:none}
@@ -199,24 +200,26 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   </div>
 </div>
 
-<script src="data/load.js?v=11"></script>
-<script src="data/it-A1.js?v=11"></script>
-<script src="data/it-A2.js?v=11"></script>
-<script src="data/it-B1.js?v=11"></script>
-<script src="data/it-B2.js?v=11"></script>
-<script src="data/it-C1.js?v=11"></script>
-<script src="data/it-C2.js?v=11"></script>
-<script src="data/en-A1.js?v=11"></script>
-<script src="data/en-A2.js?v=11"></script>
-<script src="data/en-B1.js?v=11"></script>
-<script src="data/en-B2.js?v=11"></script>
-<script src="data/en-C1.js?v=11"></script>
-<script src="data/en-C2.js?v=11"></script>
-<script src="data/pron-it.js?v=11"></script>
-<script src="data/pron-en.js?v=11"></script>
+<script src="data/load.js?v=12"></script>
+<script src="data/it-A1.js?v=12"></script>
+<script src="data/it-A2.js?v=12"></script>
+<script src="data/it-B1.js?v=12"></script>
+<script src="data/it-B2.js?v=12"></script>
+<script src="data/it-C1.js?v=12"></script>
+<script src="data/it-C2.js?v=12"></script>
+<script src="data/en-A1.js?v=12"></script>
+<script src="data/en-A2.js?v=12"></script>
+<script src="data/en-B1.js?v=12"></script>
+<script src="data/en-B2.js?v=12"></script>
+<script src="data/en-C1.js?v=12"></script>
+<script src="data/en-C2.js?v=12"></script>
+<script src="data/pron-it.js?v=12"></script>
+<script src="data/pron-en.js?v=12"></script>
+<script src="data/en-EX.js?v=12"></script>
 <script>
 {
-const LISTS = window.LISTS || [], LEVELS = window.LEVELS || ["A1"];
+const LISTS = window.LISTS || [], LEVELS = window.LEVELS || ["A1"], EXTRA = window.EXTRA || {};
+const sections = lang => [...LEVELS.map(v => [v, v]), ...(EXTRA[lang] || [])];
 const KEY = "italiano-tarjetas-v2", OLD = "italiano100-v1";
 const LANG = { it: { name: "italiano", tts: "it-IT" }, en: { name: "inglés", tts: "en-GB" } };
 const lg = l => l.lang || "it";
@@ -240,7 +243,7 @@ function load(hot) {
   s.dir = ["it", "es", "mix"].includes(s.dir) ? s.dir : "it";
   s.lang = s.lang === "en" ? "en" : "it";
   if (!s.lvl || typeof s.lvl !== "object") s.lvl = {};
-  for (const k of ["it", "en"]) if (!LEVELS.includes(s.lvl[k])) s.lvl[k] = "A1";
+  for (const k of ["it", "en"]) if (!sections(k).some(x => x[0] === s.lvl[k])) s.lvl[k] = "A1";
   /* listas de la versión anterior: sus palabras son las primeras 200 del A1, en el mismo orden */
   const MOVE = { top100: "it-A1-1", next100: "it-A1-2", "en-top100": "en-A1-1", "en-next100": "en-A1-2" };
   for (const o in MOVE) { if (s.lists[o] && !s.lists[MOVE[o]]) s.lists[MOVE[o]] = s.lists[o]; delete s.lists[o]; if (s.cur === o) s.cur = MOVE[o]; }
@@ -263,8 +266,8 @@ function renderMenu() {
   const box = $("decks"); box.textContent = "";
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.lang === S.lang));
   const lv = S.lvl[S.lang], nav = $("lvls"); nav.textContent = "";
-  for (const v of LEVELS) {
-    const c = el("button", "lvl-b" + (v === lv ? " on" : ""), v); c.type = "button";
+  for (const [v, label] of sections(S.lang)) {
+    const c = el("button", "lvl-b" + (v === lv ? " on" : "") + (v === label ? "" : " full"), label); c.type = "button";
     c.setAttribute("aria-pressed", v === lv);
     c.onclick = () => { S.lvl[S.lang] = v; save(); renderMenu(); };
     nav.appendChild(c);
@@ -279,7 +282,7 @@ function renderMenu() {
     else { a.textContent = r.kind === "fail" ? "Repasando falladas: " : "Vas por la "; a.appendChild(el("b", "", (r.pos + 1) + " de " + n)); }
     st.appendChild(a);
     if (r.fail.length) st.appendChild(el("span", "bad", plural(r.fail.length, "fallada", "falladas")));
-    b.append(el("h2", "", l.name), el("span", "rng", l.range), el("span", "lvl", "Nivel " + l.level + " · lista " + l.k + " de 3"), bar, st);
+    b.append(el("h2", "", l.name), el("span", "rng", l.range), el("span", "lvl", l.level === "EX" ? "Frases del día a día" : "Nivel " + l.level + " · lista " + l.k + " de 3"), bar, st);
     b.onclick = () => { if (r.pos === 0) r.q = shuffle(r.q); S.cur = l.id; pickSide(); save(); render(true); };
     box.appendChild(b);
   }
